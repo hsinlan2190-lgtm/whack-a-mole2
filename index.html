@@ -14,7 +14,7 @@
       <p>地鼠出現了！快點擊牠！</p>
     </header>
 
-    <section class="scoreboard" aria-label="遊戲資訊">
+    <section class="scoreboard">
       <div class="score-box">
         <span>分數</span>
         <strong id="score">0</strong>
@@ -34,14 +34,12 @@
       <button id="reset-button" class="reset-button">重新開始</button>
     </div>
 
-    <section class="garden" id="garden" aria-label="打地鼠遊戲區">
-      <div class="garden-decoration decoration-one">🌳</div>
-      <div class="garden-decoration decoration-two">🌷</div>
-      <div class="garden-decoration decoration-three">🌻</div>
+    <section class="garden">
+      <div class="decoration decoration-one">🌳</div>
+      <div class="decoration decoration-two">🌷</div>
+      <div class="decoration decoration-three">🌻</div>
 
-      <div class="holes" id="holes">
-        <!-- 9 個地洞由 JavaScript 建立 -->
-      </div>
+      <div class="holes" id="holes"></div>
 
       <div class="game-message" id="game-message">
         <div class="message-card">
@@ -56,9 +54,9 @@
       <span>🐹 點擊地鼠得 10 分</span>
       <span>⏱️ 遊戲時間 30 秒</span>
     </div>
-
-    <div class="hammer" id="hammer" aria-hidden="true"></div>
   </main>
+
+  <div class="hammer" id="hammer" aria-hidden="true"></div>
 
   <script src="script.js"></script>
 </body>
