@@ -4,59 +4,83 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>花園打地鼠</title>
+  <meta name="theme-color" content="#a7df75">
+  <title>花園打地鼠 Garden Whack-a-Mole</title>
   <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
-  <main class="game">
+  <main class="game-container">
+
     <header class="game-header">
       <h1>🌼 花園打地鼠 🌼</h1>
-      <p>地鼠出現了！快點擊牠！</p>
+      <p>快來抓住調皮的小地鼠！</p>
     </header>
 
     <section class="scoreboard">
-      <div class="score-box">
-        <span>分數</span>
+      <div class="score-card">
+        <span>目前分數</span>
         <strong id="score">0</strong>
       </div>
-      <div class="score-box">
+
+      <div class="score-card">
         <span>剩餘時間</span>
         <strong><span id="time">30</span> 秒</strong>
       </div>
-      <div class="score-box">
+
+      <div class="score-card">
         <span>最高分</span>
         <strong id="best-score">0</strong>
       </div>
     </section>
 
-    <div class="game-controls">
-      <button id="start-button" class="start-button">開始遊戲</button>
-      <button id="reset-button" class="reset-button">重新開始</button>
+    <div class="controls">
+      <button id="start-button" class="start-button">
+        開始遊戲
+      </button>
+
+      <button id="reset-button" class="reset-button">
+        重新開始
+      </button>
     </div>
 
     <section class="garden">
-      <div class="decoration decoration-one">🌳</div>
-      <div class="decoration decoration-two">🌷</div>
-      <div class="decoration decoration-three">🌻</div>
 
-      <div class="holes" id="holes"></div>
+      <div class="decoration tree">🌳</div>
+      <div class="decoration flower-left">🌻</div>
+      <div class="decoration flower-right">🌷</div>
+
+      <div class="holes" id="holes">
+        <!-- JavaScript 自動建立九個地洞 -->
+      </div>
 
       <div class="game-message" id="game-message">
         <div class="message-card">
           <h2 id="message-title">準備好了嗎？</h2>
-          <p id="message-text">按下開始遊戲，挑戰你的反應力！</p>
-          <button id="message-start" class="start-button">開始遊戲</button>
+
+          <p id="message-text">
+            地鼠正在花園裡等你！
+          </p>
+
+          <button id="message-start" class="start-button">
+            開始遊戲
+          </button>
         </div>
       </div>
+
     </section>
 
     <div class="instructions">
-      <span>🐹 點擊地鼠得 10 分</span>
+      <span>🐹 打中地鼠 +10 分</span>
       <span>⏱️ 遊戲時間 30 秒</span>
     </div>
+
   </main>
 
-  <div class="hammer" id="hammer" aria-hidden="true"></div>
+  <!-- 木槌動畫：六張獨立 PNG -->
+  <div class="hammer-container" id="hammer-container">
+    <img id="hammer-image" src="" alt="">
+  </div>
 
   <script src="script.js"></script>
 </body>
