@@ -3,24 +3,13 @@
   box-sizing: border-box;
 }
 
-:root {
-  --green-dark: #347b3c;
-  --green: #69b95b;
-  --green-light: #bce78b;
-  --brown: #8b542f;
-  --brown-dark: #60351f;
-  --cream: #fff8df;
-}
-
 body {
   margin: 0;
   min-height: 100vh;
-  padding: 24px 14px 50px;
-  font-family: "Trebuchet MS", "Noto Sans TC", sans-serif;
+  padding: 24px 14px 45px;
+  font-family: "Noto Sans TC", Arial, sans-serif;
   color: #4b3826;
-  background:
-    radial-gradient(circle at 15% 15%, #fff9d7 0 5%, transparent 6%),
-    linear-gradient(180deg, #d9f5ff 0%, #efffdc 48%, #b5e58d 100%);
+  background: linear-gradient(180deg, #d9f5ff, #efffdc 55%, #b5e58d);
 }
 
 button {
@@ -38,28 +27,27 @@ button {
   margin: 4px 0 6px;
   color: #398344;
   font-size: clamp(28px, 6vw, 42px);
-  text-shadow: 0 3px 0 #fff;
+  text-shadow: 0 3px white;
 }
 
 .game-header p {
   margin: 0 0 18px;
   color: #587c42;
-  font-size: 16px;
 }
 
 .scoreboard {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 10px;
-  margin: 0 auto 16px;
+  margin-bottom: 16px;
 }
 
 .score-box {
   padding: 10px 6px;
-  border: 3px solid #fff;
+  border: 3px solid white;
   border-radius: 17px;
-  background: rgba(255, 255, 255, 0.85);
-  box-shadow: 0 4px 0 rgba(75, 126, 59, 0.15);
+  background: rgba(255,255,255,.88);
+  box-shadow: 0 4px 0 rgba(75,126,59,.15);
 }
 
 .score-box span {
@@ -73,7 +61,6 @@ button {
   margin-top: 3px;
   color: #d87829;
   font-size: 25px;
-  font-weight: 900;
 }
 
 .game-controls {
@@ -91,8 +78,7 @@ button {
   border-radius: 30px;
   color: white;
   font-weight: 800;
-  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.15);
-  transition: transform 0.12s, filter 0.12s;
+  box-shadow: 0 5px 0 rgba(0,0,0,.15);
 }
 
 .start-button {
@@ -103,32 +89,16 @@ button {
   background: linear-gradient(#ffb65e, #ed853b);
 }
 
-.start-button:hover,
-.reset-button:hover {
-  filter: brightness(1.06);
-  transform: translateY(-2px);
-}
-
-.start-button:active,
-.reset-button:active {
-  transform: translateY(3px);
-  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.15);
-}
-
 .garden {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  min-height: 440px;
+  min-height: 450px;
   padding: 35px 18px 28px;
-  border: 8px solid #fff;
+  border: 8px solid white;
   border-radius: 30px;
-  background:
-    radial-gradient(ellipse at 50% 15%, rgba(255,255,255,.35), transparent 48%),
-    linear-gradient(180deg, #a7df75 0%, #76c65c 47%, #5aab48 100%);
-  box-shadow:
-    0 9px 0 #79a94f,
-    0 15px 28px rgba(52, 104, 42, 0.2);
+  background: linear-gradient(180deg, #a7df75, #76c65c 55%, #5aab48);
+  box-shadow: 0 9px 0 #79a94f, 0 15px 28px rgba(52,104,42,.2);
 }
 
 .garden::before {
@@ -143,12 +113,11 @@ button {
   background: #4b9c40;
 }
 
-.garden-decoration {
+.decoration {
   position: absolute;
   z-index: 0;
   font-size: 36px;
   pointer-events: none;
-  filter: drop-shadow(0 3px 1px rgba(0,0,0,.12));
 }
 
 .decoration-one {
@@ -171,26 +140,61 @@ button {
   z-index: 1;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px 18px;
+  gap: 22px 15px;
   width: min(570px, 100%);
   margin: 16px auto 0;
 }
 
 .hole {
   position: relative;
-  height: 112px;
+  height: 118px;
   min-width: 0;
-  border: 0;
   padding: 0;
+  border: 0;
   background: transparent;
   overflow: hidden;
   -webkit-tap-highlight-color: transparent;
 }
 
-.hole:focus-visible {
-  outline: 3px solid white;
-  outline-offset: 3px;
-  border-radius: 18px;
+/*
+  你的地鼠圖：
+  原圖 1881 × 836
+  12 格橫向排列
+  每次只顯示其中一格
+*/
+.mole-sprite {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  bottom: 22px;
+  width: 140px;
+  height: 160px;
+  transform: translateX(-50%) translateY(105%);
+
+  background-image: url("assets/sprites/moles/mole_sprite_sheet.png");
+  background-repeat: no-repeat;
+  background-size: 1200% auto;
+  background-position: 0% 50%;
+  pointer-events: none;
+}
+
+/* 地鼠露出來 */
+.hole.is-visible .mole-sprite {
+  transform: translateX(-50%) translateY(0);
+}
+
+/* 地鼠縮回去 */
+.hole.is-hiding .mole-sprite {
+  transform: translateX(-50%) translateY(105%);
+}
+
+/* 被打中的短暫反應 */
+.hole.is-hit .mole-sprite {
+  filter: brightness(1.12);
+}
+
+.hole.is-visible {
+  cursor: pointer;
 }
 
 .hole-dirt {
@@ -202,91 +206,9 @@ button {
   height: 43px;
   border: 5px solid #a96838;
   border-radius: 50%;
-  background:
-    radial-gradient(ellipse at 50% 35%, #24170f 0%, #382116 55%, #56301c 100%);
-  box-shadow:
-    inset 0 6px 0 rgba(255, 190, 116, .22),
-    0 5px 0 #714326;
+  background: radial-gradient(ellipse, #24170f, #56301c);
+  box-shadow: inset 0 6px 0 rgba(255,190,116,.22), 0 5px 0 #714326;
   pointer-events: none;
-}
-
-.mole-window {
-  position: absolute;
-  z-index: 1;
-  left: 0;
-  right: 0;
-  bottom: 22px;
-  height: 92px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.mole-image {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: center bottom;
-  transform: translateY(105%);
-  transition: none;
-  user-select: none;
-  -webkit-user-drag: none;
-}
-
-.hole.is-visible .mole-image {
-  transform: translateY(0);
-}
-
-.hole.is-hiding .mole-image {
-  transform: translateY(105%);
-}
-
-.hole.is-hit .mole-image {
-  filter: brightness(1.2);
-}
-
-.hole.is-visible {
-  cursor: pointer;
-}
-
-.hole.is-visible .mole-window {
-  pointer-events: auto;
-}
-
-.hole.is-visible .hole-dirt {
-  z-index: 2;
-}
-
-.hole.is-hit .mole-window {
-  animation: hit-bounce 0.22s ease-in-out;
-}
-
-@keyframes hit-bounce {
-  0% { transform: scale(1); }
-  40% { transform: scale(1.12) rotate(-5deg); }
-  100% { transform: scale(.96); }
-}
-
-.fallback-mole {
-  display: none;
-  font-size: 68px;
-  line-height: 1;
-  transform: translateY(105%);
-}
-
-.mole-image.image-missing {
-  display: none;
-}
-
-.mole-image.image-missing + .fallback-mole {
-  display: block;
-}
-
-.hole.is-visible .fallback-mole {
-  transform: translateY(0);
 }
 
 .game-message {
@@ -297,7 +219,7 @@ button {
   align-items: center;
   justify-content: center;
   padding: 18px;
-  background: rgba(36, 75, 32, 0.36);
+  background: rgba(36,75,32,.36);
 }
 
 .game-message.hidden {
@@ -310,7 +232,7 @@ button {
   border: 5px solid white;
   border-radius: 24px;
   background: #fff9e8;
-  box-shadow: 0 8px 0 rgba(70, 105, 47, .22);
+  box-shadow: 0 8px 0 rgba(70,105,47,.22);
 }
 
 .message-card h2 {
@@ -336,21 +258,22 @@ button {
   font-weight: 700;
 }
 
-/* 槌子動畫 */
+/* 你的槌子 Sprite Sheet：6 格橫向排列 */
 .hammer {
   position: fixed;
   z-index: 20;
   left: -200px;
   top: -200px;
-  width: 110px;
-  height: 110px;
+  width: 125px;
+  height: 125px;
   opacity: 0;
   pointer-events: none;
+
   background-image: url("assets/sprites/hammer/hammer_basic.png");
   background-repeat: no-repeat;
-  background-size: 600% 100%;
+  background-size: 600% auto;
   background-position: 0% 50%;
-  transform: rotate(-35deg);
+  transform: rotate(-30deg);
   transform-origin: 70% 70%;
 }
 
@@ -360,15 +283,9 @@ button {
 }
 
 @keyframes hammer-swing {
-  0% {
-    transform: rotate(-45deg) scale(1.05);
-  }
-  55% {
-    transform: rotate(25deg) scale(.92);
-  }
-  100% {
-    transform: rotate(-12deg) scale(1);
-  }
+  0% { transform: rotate(-45deg) scale(1.05); }
+  55% { transform: rotate(25deg) scale(.92); }
+  100% { transform: rotate(-12deg) scale(1); }
 }
 
 @media (max-width: 520px) {
@@ -377,22 +294,23 @@ button {
   }
 
   .garden {
-    min-height: 390px;
+    min-height: 400px;
     padding: 30px 8px 20px;
     border-width: 6px;
   }
 
   .holes {
-    gap: 17px 8px;
+    gap: 18px 7px;
     margin-top: 18px;
   }
 
   .hole {
-    height: 98px;
+    height: 108px;
   }
 
-  .mole-window {
-    height: 80px;
+  .mole-sprite {
+    width: 120px;
+    height: 150px;
     bottom: 20px;
   }
 
@@ -401,21 +319,11 @@ button {
     border-width: 4px;
   }
 
-  .fallback-mole {
-    font-size: 58px;
-  }
-
   .score-box strong {
     font-size: 21px;
   }
 
   .score-box span {
     font-size: 12px;
-  }
-
-  .start-button,
-  .reset-button {
-    min-width: 110px;
-    padding: 10px 14px;
   }
 }
