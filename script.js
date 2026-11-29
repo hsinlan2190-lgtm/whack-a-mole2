@@ -1,19 +1,13 @@
 
-const MOLE_PATH = "assets/sprites/moles/";
+const MOLE_SHEET = "assets/sprites/moles/mole_sprite_sheet.png";
 
-const MOLE_FRAMES = [
-  "mole_01_emerge_start.png",
-  "mole_02_head_rising.png",
-  "mole_03_eyes_visible.png",
-  "mole_04_nose_visible.png",
-  "mole_05_fully_emerged.png",
-  "mole_06_surprised.png",
-  "mole_07_hit_reaction.png",
-  "mole_08_stars.png",
-  "mole_09_dizzy.png",
-  "mole_10_retreat_start.png",
-  "mole_11_head_sinking.png",
-  "mole_12_retracted.png"
+const HAMMER_FRAME_POSITIONS = [
+  "0%",
+  "20%",
+  "40%",
+  "60%",
+  "80%",
+  "100%"
 ];
 
 const GAME_TIME = 30;
@@ -39,7 +33,7 @@ let timeLeft = GAME_TIME;
 let bestScore = 0;
 let gameRunning = false;
 let timerInterval = null;
-let moleTimeout = null;
+let nextMoleTimeout = null;
 let activeHole = null;
 let roundToken = 0;
 
@@ -51,39 +45,24 @@ try {
 
 bestScoreElement.textContent = bestScore;
 
-/* 建立 9 個地洞 */
+/* 建立九個洞 */
 function createHoles() {
   holesContainer.innerHTML = "";
 
   for (let i = 0; i < 9; i++) {
     const hole = document.createElement("button");
-    hole.className = "hole";
     hole.type = "button";
+    hole.className = "hole";
     hole.setAttribute("aria-label", `地洞 ${i + 1}`);
 
-    const moleWindow = document.createElement("span");
-    moleWindow.className = "mole-window";
-
-    const moleImage = document.createElement("img");
-    moleImage.className = "mole-image";
-    moleImage.alt = "";
-    moleImage.draggable = false;
-
-    moleImage.addEventListener("error", () => {
-      moleImage.classList.add("image-missing");
-    });
-
-    const fallback = document.createElement("span");
-    fallback.className = "fallback-mole";
-    fallback.textContent = "🐹";
-
-    moleWindow.appendChild(moleImage);
-    moleWindow.appendChild(fallback);
+    const mole = document.createElement("span");
+    mole.className = "mole-sprite";
+    mole.style.backgroundImage = `url("${MOLE_SHEET}")`;
 
     const dirt = document.createElement("span");
     dirt.className = "hole-dirt";
 
-    hole.appendChild(moleWindow);
+    hole.appendChild(mole);
     hole.appendChild(dirt);
 
     hole.addEventListener("click", (event) => {
@@ -98,6 +77,21 @@ createHoles();
 
 const allHoles = Array.from(document.querySelectorAll(".hole"));
 
+function wait(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+/* 切換地鼠 Sprite Sheet 的格子 */
+function setMoleFrame(hole, frameIndex) {
+  const mole = hole.querySelector(".mole-sprite");
+
+  // 12 格：每格位置為 0%、9.09%、18.18%……100%
+  const position = (frameIndex / 11) * 100;
+
+  mole.style.backgroundPosition = `${position}% 50%`;
+}
+
+/* 更新分數 */
 function updateScore() {
   scoreElement.textContent = score;
 
@@ -108,7 +102,7 @@ function updateScore() {
     try {
       localStorage.setItem("gardenMoleBest", String(bestScore));
     } catch (error) {
-      // 即使瀏覽器不允許儲存，遊戲仍然可以繼續
+      // 不支援儲存時仍可正常遊戲
     }
   }
 }
@@ -127,67 +121,38 @@ function hideMessage() {
   gameMessage.classList.add("hidden");
 }
 
-function clearMoleTimers() {
-  if (moleTimeout) {
-    clearTimeout(moleTimeout);
-    moleTimeout = null;
+function clearNextMole() {
+  if (nextMoleTimeout) {
+    clearTimeout(nextMoleTimeout);
+    nextMoleTimeout = null;
   }
 }
 
 function hideAllMoles() {
-  allHoles.forEach((hole) => {
+  allHoles.forEach(hole => {
     hole.classList.remove("is-visible", "is-hiding", "is-hit");
   });
 
   activeHole = null;
 }
 
-function setMoleFrame(hole, frameIndex) {
-  const image = hole.querySelector(".mole-image");
-
-  if (!image) return;
-
-  const safeIndex = Math.max(
-    0,
-    Math.min(frameIndex, MOLE_FRAMES.length - 1)
-  );
-
-  image.src = MOLE_PATH + MOLE_FRAMES[safeIndex];
-}
-
-function wait(milliseconds) {
-  return new Promise((resolve) => {
-    setTimeout(resolve, milliseconds);
-  });
-}
-
-/* 地鼠出現動畫 */
-async function playAppearAnimation(hole, token) {
-  for (let i = 0; i <= 4; i++) {
+/* 播放地鼠出現：第 1～5 格 */
+async function playAppear(hole, token) {
+  for (let frame = 0; frame <= 4; frame++) {
     if (!gameRunning || token !== roundToken) return;
 
-    setMoleFrame(hole, i);
-    await wait(75);
+    setMoleFrame(hole, frame);
+    await wait(90);
   }
-
-  if (!gameRunning || token !== roundToken) return;
-
-  setMoleFrame(hole, 5);
 }
 
-/* 地鼠縮回洞裡 */
-async function playRetreatAnimation(hole, token) {
-  if (!hole) return;
-
-  const image = hole.querySelector(".mole-image");
-
-  if (!image) return;
-
-  for (let i = 9; i <= 11; i++) {
+/* 播放地鼠縮回：第 10～12 格 */
+async function playRetreat(hole, token) {
+  for (let frame = 9; frame <= 11; frame++) {
     if (token !== roundToken) return;
 
-    setMoleFrame(hole, i);
-    await wait(65);
+    setMoleFrame(hole, frame);
+    await wait(85);
   }
 
   if (token !== roundToken) return;
@@ -199,24 +164,19 @@ async function playRetreatAnimation(hole, token) {
   }
 }
 
-/* 隨機選擇地洞 */
+/* 隨機挑選一個洞 */
 function getRandomHole() {
-  const availableHoles = allHoles.filter(
-    (hole) => hole !== activeHole
-  );
+  const choices = allHoles.filter(hole => hole !== activeHole);
+  const pool = choices.length ? choices : allHoles;
 
-  const choices = availableHoles.length
-    ? availableHoles
-    : allHoles;
-
-  return choices[Math.floor(Math.random() * choices.length)];
+  return pool[Math.floor(Math.random() * pool.length)];
 }
 
-/* 讓地鼠出現 */
+/* 地鼠出現 */
 async function showMole() {
   if (!gameRunning) return;
 
-  clearMoleTimers();
+  clearNextMole();
 
   const token = ++roundToken;
   const hole = getRandomHole();
@@ -230,65 +190,54 @@ async function showMole() {
   hole.classList.remove("is-hit", "is-hiding");
   hole.classList.add("is-visible");
 
-  setMoleFrame(hole, 0);
-
-  await playAppearAnimation(hole, token);
+  await playAppear(hole, token);
 
   if (!gameRunning || token !== roundToken) return;
 
-  // 地鼠停留一段時間，沒被點到就縮回去
-  const stayTime = 900 + Math.random() * 500;
+  // 地鼠停留時間
+  const stayTime = 1000 + Math.random() * 500;
 
-  moleTimeout = setTimeout(async () => {
+  nextMoleTimeout = setTimeout(async () => {
     if (!gameRunning || token !== roundToken) return;
 
     hole.classList.remove("is-visible");
     hole.classList.add("is-hiding");
 
-    await playRetreatAnimation(hole, token);
+    await playRetreat(hole, token);
 
     if (gameRunning && token === roundToken) {
-      moleTimeout = setTimeout(showMole, 250);
+      nextMoleTimeout = setTimeout(showMole, 250);
     }
   }, stayTime);
 }
 
-/* 槌子動畫 */
+/* 槌子播放六格動畫 */
 function playHammer(event) {
-  const x = event.clientX;
-  const y = event.clientY;
-
-  hammer.style.left = `${x - 45}px`;
-  hammer.style.top = `${y - 45}px`;
+  hammer.style.left = `${event.clientX - 50}px`;
+  hammer.style.top = `${event.clientY - 50}px`;
 
   hammer.classList.remove("swing");
-
-  // 重新觸發 CSS 動畫
   void hammer.offsetWidth;
-
   hammer.classList.add("swing");
 
-  const frames = [0, 20, 40, 60, 80, 100];
-
-  frames.forEach((position, index) => {
+  HAMMER_FRAME_POSITIONS.forEach((position, index) => {
     setTimeout(() => {
-      hammer.style.backgroundPosition = `${position}% 50%`;
+      hammer.style.backgroundPosition = `${position} 50%`;
     }, index * 45);
   });
 
   setTimeout(() => {
     hammer.classList.remove("swing");
     hammer.style.opacity = "0";
-  }, 350);
+  }, 360);
 }
 
 /* 點擊地鼠 */
 async function hitMole(hole, event) {
   if (!gameRunning) return;
+  if (hole !== activeHole) return;
   if (!hole.classList.contains("is-visible")) return;
   if (hole.classList.contains("is-hit")) return;
-
-  if (hole !== activeHole) return;
 
   playHammer(event);
 
@@ -297,39 +246,37 @@ async function hitMole(hole, event) {
 
   const token = ++roundToken;
 
-  clearMoleTimers();
+  clearNextMole();
 
-  hole.classList.add("is-hit");
   hole.classList.remove("is-visible");
+  hole.classList.add("is-hit");
 
-  setMoleFrame(hole, 6);
+  // 第 6～9 格：被打中的表情
+  for (let frame = 5; frame <= 8; frame++) {
+    if (token !== roundToken) return;
 
-  await wait(100);
-  if (token !== roundToken) return;
+    setMoleFrame(hole, frame);
+    await wait(130);
+  }
 
-  setMoleFrame(hole, 7);
-  await wait(100);
-  if (token !== roundToken) return;
-
-  setMoleFrame(hole, 8);
-  await wait(180);
   if (token !== roundToken) return;
 
   hole.classList.add("is-hiding");
 
-  await playRetreatAnimation(hole, token);
+  await playRetreat(hole, token);
 
   if (gameRunning && token === roundToken) {
-    moleTimeout = setTimeout(showMole, 250);
+    nextMoleTimeout = setTimeout(showMole, 250);
   }
 }
 
 /* 開始遊戲 */
 function startGame() {
   clearInterval(timerInterval);
-  clearMoleTimers();
+  clearNextMole();
 
   roundToken++;
+  hideAllMoles();
 
   score = 0;
   timeLeft = GAME_TIME;
@@ -337,17 +284,15 @@ function startGame() {
 
   updateScore();
   updateTime();
-  hideAllMoles();
   hideMessage();
 
   hammer.classList.remove("swing");
   hammer.style.opacity = "0";
+  hammer.style.backgroundPosition = "0% 50%";
 
   showMole();
 
   timerInterval = setInterval(() => {
-    if (!gameRunning) return;
-
     timeLeft--;
     updateTime();
 
@@ -362,7 +307,7 @@ function endGame() {
   gameRunning = false;
 
   clearInterval(timerInterval);
-  clearMoleTimers();
+  clearNextMole();
 
   roundToken++;
   hideAllMoles();
@@ -378,7 +323,7 @@ function endGame() {
   messageStartButton.textContent = "再玩一次";
 }
 
-/* 按鈕事件 */
+/* 按鈕 */
 startButton.addEventListener("click", startGame);
 resetButton.addEventListener("click", startGame);
 messageStartButton.addEventListener("click", startGame);
