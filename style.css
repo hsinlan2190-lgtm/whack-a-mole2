@@ -3,13 +3,24 @@
   box-sizing: border-box;
 }
 
+:root {
+  --green: #69b95b;
+  --green-dark: #398344;
+  --brown: #8b542f;
+}
+
 body {
   margin: 0;
   min-height: 100vh;
   padding: 24px 14px 45px;
   font-family: "Noto Sans TC", Arial, sans-serif;
   color: #4b3826;
-  background: linear-gradient(180deg, #d9f5ff, #efffdc 55%, #b5e58d);
+  background: linear-gradient(
+    180deg,
+    #d9f5ff,
+    #efffdc 55%,
+    #b5e58d
+  );
 }
 
 button {
@@ -17,7 +28,7 @@ button {
   cursor: pointer;
 }
 
-.game {
+.game-container {
   width: min(760px, 100%);
   margin: 0 auto;
   text-align: center;
@@ -25,7 +36,7 @@ button {
 
 .game-header h1 {
   margin: 4px 0 6px;
-  color: #398344;
+  color: var(--green-dark);
   font-size: clamp(28px, 6vw, 42px);
   text-shadow: 0 3px white;
 }
@@ -39,42 +50,42 @@ button {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 10px;
-  margin-bottom: 16px;
+  margin-bottom: 18px;
 }
 
-.score-box {
-  padding: 10px 6px;
+.score-card {
+  padding: 12px 6px;
   border: 3px solid white;
   border-radius: 17px;
-  background: rgba(255,255,255,.88);
+  background: rgba(255,255,255,.9);
   box-shadow: 0 4px 0 rgba(75,126,59,.15);
 }
 
-.score-box span {
+.score-card span {
   display: block;
   color: #71865a;
   font-size: 13px;
 }
 
-.score-box strong {
+.score-card strong {
   display: block;
-  margin-top: 3px;
+  margin-top: 4px;
   color: #d87829;
   font-size: 25px;
 }
 
-.game-controls {
+.controls {
   display: flex;
   justify-content: center;
-  gap: 10px;
-  margin-bottom: 17px;
+  gap: 12px;
+  margin-bottom: 18px;
 }
 
 .start-button,
 .reset-button {
   min-width: 125px;
-  padding: 11px 20px;
-  border: 0;
+  padding: 12px 20px;
+  border: none;
   border-radius: 30px;
   color: white;
   font-weight: 800;
@@ -89,16 +100,30 @@ button {
   background: linear-gradient(#ffb65e, #ed853b);
 }
 
+.start-button:hover,
+.reset-button:hover {
+  filter: brightness(1.08);
+}
+
+/* 花園場景 */
+
 .garden {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  min-height: 450px;
+  min-height: 455px;
   padding: 35px 18px 28px;
   border: 8px solid white;
   border-radius: 30px;
-  background: linear-gradient(180deg, #a7df75, #76c65c 55%, #5aab48);
-  box-shadow: 0 9px 0 #79a94f, 0 15px 28px rgba(52,104,42,.2);
+  background: linear-gradient(
+    180deg,
+    #a7df75,
+    #76c65c 55%,
+    #5aab48
+  );
+  box-shadow:
+    0 9px 0 #79a94f,
+    0 15px 28px rgba(52,104,42,.2);
 }
 
 .garden::before {
@@ -120,20 +145,22 @@ button {
   pointer-events: none;
 }
 
-.decoration-one {
+.tree {
   top: 12px;
   left: 12px;
 }
 
-.decoration-two {
+.flower-left {
+  bottom: 12px;
+  left: 15px;
+}
+
+.flower-right {
   top: 20px;
   right: 18px;
 }
 
-.decoration-three {
-  bottom: 12px;
-  left: 15px;
-}
+/* 九個地洞 */
 
 .holes {
   position: relative;
@@ -147,7 +174,7 @@ button {
 
 .hole {
   position: relative;
-  height: 118px;
+  height: 120px;
   min-width: 0;
   padding: 0;
   border: 0;
@@ -156,46 +183,42 @@ button {
   -webkit-tap-highlight-color: transparent;
 }
 
-/*
-  你的地鼠圖：
-  原圖 1881 × 836
-  12 格橫向排列
-  每次只顯示其中一格
-*/
-.mole-sprite {
+/* 地鼠圖片 */
+
+.mole-window {
   position: absolute;
   z-index: 1;
-  left: 50%;
-  bottom: 22px;
-  width: 140px;
-  height: 160px;
-  transform: translateX(-50%) translateY(105%);
-
-  background-image: url("assets/sprites/moles/mole_sprite_sheet.png");
-  background-repeat: no-repeat;
-  background-size: 1200% auto;
-  background-position: 0% 50%;
+  left: 0;
+  right: 0;
+  bottom: 20px;
+  height: 108px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  overflow: hidden;
   pointer-events: none;
 }
 
-/* 地鼠露出來 */
-.hole.is-visible .mole-sprite {
-  transform: translateX(-50%) translateY(0);
+.mole-image {
+  display: block;
+  width: 100%;
+  height: 108px;
+  object-fit: contain;
+  object-position: center bottom;
+  opacity: 0;
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
-/* 地鼠縮回去 */
-.hole.is-hiding .mole-sprite {
-  transform: translateX(-50%) translateY(105%);
+.hole.is-visible .mole-image {
+  opacity: 1;
 }
 
-/* 被打中的短暫反應 */
-.hole.is-hit .mole-sprite {
-  filter: brightness(1.12);
+.hole.is-hit .mole-image {
+  filter: brightness(1.08);
 }
 
-.hole.is-visible {
-  cursor: pointer;
-}
+/* 泥土洞口，覆蓋地鼠圖片下方 */
 
 .hole-dirt {
   position: absolute;
@@ -206,10 +229,18 @@ button {
   height: 43px;
   border: 5px solid #a96838;
   border-radius: 50%;
-  background: radial-gradient(ellipse, #24170f, #56301c);
-  box-shadow: inset 0 6px 0 rgba(255,190,116,.22), 0 5px 0 #714326;
+  background: radial-gradient(
+    ellipse,
+    #24170f,
+    #56301c
+  );
+  box-shadow:
+    inset 0 6px 0 rgba(255,190,116,.22),
+    0 5px 0 #714326;
   pointer-events: none;
 }
+
+/* 遊戲開始與結束視窗 */
 
 .game-message {
   position: absolute;
@@ -247,6 +278,8 @@ button {
   line-height: 1.6;
 }
 
+/* 遊戲說明 */
+
 .instructions {
   display: flex;
   justify-content: center;
@@ -258,8 +291,9 @@ button {
   font-weight: 700;
 }
 
-/* 你的槌子 Sprite Sheet：6 格橫向排列 */
-.hammer {
+/* 木槌：逐張 PNG 播放 */
+
+.hammer-container {
   position: fixed;
   z-index: 20;
   left: -200px;
@@ -268,24 +302,20 @@ button {
   height: 125px;
   opacity: 0;
   pointer-events: none;
-
-  background-image: url("assets/sprites/hammer/hammer_basic.png");
-  background-repeat: no-repeat;
-  background-size: 600% auto;
-  background-position: 0% 50%;
-  transform: rotate(-30deg);
   transform-origin: 70% 70%;
 }
 
-.hammer.swing {
-  opacity: 1;
-  animation: hammer-swing .32s ease-in-out;
+.hammer-container img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
-@keyframes hammer-swing {
-  0% { transform: rotate(-45deg) scale(1.05); }
-  55% { transform: rotate(25deg) scale(.92); }
-  100% { transform: rotate(-12deg) scale(1); }
+.hammer-container.active {
+  opacity: 1;
 }
 
 @media (max-width: 520px) {
@@ -294,7 +324,7 @@ button {
   }
 
   .garden {
-    min-height: 400px;
+    min-height: 410px;
     padding: 30px 8px 20px;
     border-width: 6px;
   }
@@ -308,10 +338,13 @@ button {
     height: 108px;
   }
 
-  .mole-sprite {
-    width: 120px;
-    height: 150px;
+  .mole-window {
+    height: 98px;
     bottom: 20px;
+  }
+
+  .mole-image {
+    height: 98px;
   }
 
   .hole-dirt {
@@ -319,11 +352,17 @@ button {
     border-width: 4px;
   }
 
-  .score-box strong {
+  .score-card strong {
     font-size: 21px;
   }
 
-  .score-box span {
+  .score-card span {
     font-size: 12px;
+  }
+
+  .start-button,
+  .reset-button {
+    min-width: 110px;
+    padding: 10px 14px;
   }
 }
